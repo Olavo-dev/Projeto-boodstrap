@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carrinho de Compras</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+  <style>
+    body {
+      background-color: #0F1923;
+      color: #FFFFFF;
+      font-family: 'Roboto', sans-serif;
+    }
+
+    .navbar {
+      background-color: #FF4655 !important;
+    }
+
+    .navbar .nav-link,
+    .navbar-brand {
+      color: #FFFFFF !important;
+      font-weight: bold;
+    }
+
+    .navbar .nav-link:hover {
+      color: #00FFFF !important;
+    }
+
+    .cart-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .quantity-btn {
+      background-color: #1A1F2B;
+      color: #fff;
+      border: 1px solid #FF4655;
+    }
+
+    .quantity-btn:hover {
+      background-color: #FF4655;
+      color: #000;
+    }
+
+    .card {
+      background-color: #1A1F2B;
+      color: white;
+      border: 1px solid #FF4655;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 8px 24px rgba(255, 70, 85, 0.4);
+    }
+
+    .btn-danger {
+      background-color: #FF4655;
+      border: none;
+    }
+
+    .btn-danger:hover {
+      background-color: #00FFFF;
+      color: #000;
+    }
+
+    .bg-indigo-600 {
+      background-color: #FF4655 !important;
+    }
+
+    .bg-indigo-600:hover {
+      background-color: #00FFFF !important;
+      color: #000 !important;
+    }
+
+    .empty-cart img {
+      border: 3px solid #FF4655;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <a class="navbar-brand" href="index.html"><img src="png/logo.png" alt="Logo" width="50"> Valorant Points</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link" href="sobre.html">Sobre</a></li>
+        <li class="nav-item"><a class="nav-link" href="contato.html">Contato</a></li>
+        <li class="nav-item"><a class="nav-link" href="ajuda.html">Ajuda</a></li>
+        <li class="nav-item"><a class="nav-link" href="login.html">Login</a></li>
+        <li class="nav-item"><a class="nav-link" href="carrinho.html"><i class="fas fa-shopping-cart"></i> Carrinho</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container mx-auto px-4 py-8 max-w-6xl mt-24">
+    <header class="mb-10 text-center">
+      <h1 class="text-4xl font-bold">Seu Carrinho</h1>
+      <p class="text-gray-400 mt-2">Gerencie seus itens antes de finalizar a compra</p>
+    </header>
+
+    <div class="lg:flex lg:gap-10">
+      <div class="lg:w-2/3">
+        <div class="bg-[#1A1F2B] rounded-lg p-6 shadow-md">
+          <div id="cart-items-container"></div>
+          <div id="empty-cart-message" class="empty-cart text-center py-12 hidden">
+            <div class="mb-6">
+              <img src="https://placehold.co/300x200" alt="Carrinho vazio" class="mx-auto rounded-lg">
+            </div>
+            <h3 class="text-xl font-semibold text-gray-300 mb-2">Seu carrinho está vazio</h3>
+            <p class="text-gray-400 mb-6">Adicione produtos para começar a comprar</p>
+            <a href="index.html"
+              class="bg-indigo-600 px-6 py-2 rounded-md font-semibold hover:bg-indigo-700 transition">Continuar
+              Comprando</a>
+          </div>
+        </div>
+      </div>
+
+     <div class="lg:w-1/3 mt-8 lg:mt-0">
+  <div class="bg-[#1A1F2B] rounded-lg p-6 shadow-md">
+    <h3 class="text-xl font-bold mb-4 text-white">Resumo da Compra</h3>
+
+    <div class="flex justify-between text-gray-300 mb-4">
+      <span>Total:</span>
+      <span>R$ <span id="cart-total">0.00</span></span>
+    </div>
+
+    <div class="mb-4">
+      <label for="cupom" class="text-sm text-gray-400">Cupom de Desconto</label>
+      <input type="text" id="cupom" class="form-control bg-dark text-white border border-[#FF4655]" placeholder="Digite seu cupom">
+      <button id="apply-coupon" class="mt-2 w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700 transition">Aplicar Cupom</button>
+    </div>
+
+    <div class="mb-4">
+      <label class="text-sm text-gray-400 mb-2 d-block">Método de Pagamento</label>
+      <select id="payment-method" class="form-control bg-dark text-white border border-[#FF4655]">
+        <option>Cartão de Crédito</option>
+        <option>Pix</option>
+        <option>Boleto Bancário</option>
+        <option>Carteira Virtual</option>
+      </select>
+    </div>
+
+    <div class="mb-4">
+      <label class="text-sm text-gray-400 mb-2 d-block">Parcelamento</label>
+<select id="installments" class="form-control bg-dark text-white border border-[#FF4655]">
+  <option value="1" id="installment-1x">1x de R$ 0.00 sem juros</option>
+  <option value="2" id="installment-2x">2x de R$ 0.00 sem juros</option>
+  <option value="3" id="installment-3x">3x de R$ 0.00 sem juros</option>
+</select>
+    </div>
+
+    <button id="checkout-btn" class="w-full bg-indigo-600 text-white py-3 rounded-md font-medium hover:bg-indigo-700 transition disabled:opacity-50" disabled>
+      Finalizar Compra
+    </button>
+
+    <div class="mt-4 text-center">
+      <a href="index.html" class="text-sm text-gray-400 hover:text-indigo-400 transition">ou continuar comprando</a>
+    </div>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <script>
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+let discount = 0;
+
+function calculateTotal() {
+  let total = 0;
+  cart.forEach(item => {
+    total += item.price * item.quantity;
+  });
+  return Math.max(0, total - discount);
+}
+
+function renderCart() {
+  const cartContainer = document.getElementById('cart-items-container');
+  const cartTotalElement = document.getElementById('cart-total');
+  const emptyCartMessage = document.getElementById("empty-cart-message");
+  const checkoutBtn = document.getElementById("checkout-btn");
+  const installment1x = document.getElementById("installment-1x");
+  const installment2x = document.getElementById("installment-2x");
+  const installment3x = document.getElementById("installment-3x");
+
+  cartContainer.innerHTML = '';
+  let total = 0;
+
+  if (cart.length === 0) {
+    emptyCartMessage.classList.remove('hidden');
+    checkoutBtn.disabled = true;
+    cartTotalElement.innerText = '0.00';
+    installment1x.textContent = '1x de R$ 0.00 sem juros';
+    installment2x.textContent = '2x de R$ 0.00 sem juros';
+    installment3x.textContent = '3x de R$ 0.00 sem juros';
+    return;
+  }
+
+  emptyCartMessage.classList.add('hidden');
+  checkoutBtn.disabled = false;
+
+  cart.forEach((item, index) => {
+    const subtotal = item.price * item.quantity;
+    total += subtotal;
+
+    const itemElement = document.createElement('div');
+    itemElement.className = "cart-item flex flex-wrap sm:flex-nowrap justify-between items-center border-b border-[#FF4655] pb-4";
+
+    itemElement.innerHTML = `
+      <div class="flex items-center gap-4 w-full sm:w-auto mb-4 sm:mb-0">
+        <img src="${item.image}" alt="${item.name}" class="w-20 h-20 object-cover rounded">
+        <div>
+          <h4 class="text-base sm:text-lg font-bold">${item.name}</h4>
+          <p class="text-gray-400 text-sm">R$ ${item.price.toFixed(2)}</p>
+          <div class="flex items-center gap-2 mt-2 flex-wrap">
+            <button class="quantity-btn bg-[#FF4655] px-2 py-1 rounded text-white" onclick="updateQuantity(${index}, -1)">-</button>
+            <span class="px-2">${item.quantity}</span>
+            <button class="quantity-btn bg-[#FF4655] px-2 py-1 rounded text-white" onclick="updateQuantity(${index}, 1)">+</button>
+            <button class="text-red-500 ml-2" onclick="removeItem(${index})"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      </div>
+      <p class="text-lg font-bold w-full sm:w-auto text-right">R$ ${subtotal.toFixed(2)}</p>
+    `;
+    cartContainer.appendChild(itemElement);
+  });
+
+  let finalTotal = Math.max(0, total - discount);
+  cartTotalElement.innerText = finalTotal.toFixed(2);
+ installment1x.textContent = `1x de R$ ${(finalTotal / 1).toFixed(2)} sem juros`;
+installment2x.textContent = `2x de R$ ${(finalTotal / 2).toFixed(2)} sem juros`;
+installment3x.textContent = `3x de R$ ${(finalTotal / 3).toFixed(2)} sem juros`;
+
+}
+
+function updateQuantity(index, change) {
+  cart[index].quantity += change;
+  if (cart[index].quantity <= 0) {
+    cart.splice(index, 1);
+  }
+  localStorage.setItem('cart', JSON.stringify(cart));
+  renderCart();
+}
+
+function removeItem(index) {
+  cart.splice(index, 1);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  renderCart();
+}
+
+document.getElementById('apply-coupon').addEventListener('click', function () {
+  const cupomInput = document.getElementById('cupom');
+  const valorCupom = cupomInput.value.trim().toUpperCase();
+  if (valorCupom === "VALOR10") {
+    discount = 10;
+    cupomInput.classList.remove('is-invalid');
+    cupomInput.classList.add('is-valid');
+  } else {
+    discount = 0;
+    cupomInput.classList.remove('is-valid');
+    cupomInput.classList.add('is-invalid');
+  }
+  renderCart();
+});
+
+document.getElementById('payment-method').addEventListener('change', renderCart);
+document.getElementById('installments').addEventListener('change', renderCart);
+
+document.addEventListener("DOMContentLoaded", renderCart);
+
+
+
+function setTheme(theme) {
+        if (theme === 'dark') {
+            document.body.style.backgroundColor = '#0F1923';
+            document.body.style.color = '#FFFFFF';
+            document.querySelector('.navbar').style.backgroundColor = '#FF4655';
+            document.querySelector('footer').style.backgroundColor = '#1A1F2B';
+            document.querySelector('footer').style.color = '#FFFFFF';
+            document.querySelectorAll('.card').forEach(card => {
+                card.style.backgroundColor = '#1A1F2B';
+                card.style.color = '#FFFFFF';
+                card.style.border = '1px solid #FF4655';
+            });
+        } else {
+            document.body.style.backgroundColor = '#f8f9fa';
+            document.body.style.color = '#212529';
+            document.querySelector('.navbar').style.backgroundColor = '#e3e3e3';
+            document.querySelector('footer').style.backgroundColor = '#e3e3e3';
+            document.querySelector('footer').style.color = '#212529';
+            document.querySelectorAll('.card').forEach(card => {
+                card.style.backgroundColor = '#fff';
+                card.style.color = '#212529';
+                card.style.border = '1px solid #dee2e6';
+            });
+        }
+        localStorage.setItem('theme', theme);
+    }
+
+  function toggleTheme() {
+    const currentTheme = document.body.style.backgroundColor === 'rgb(15, 25, 35)' ? 'dark' : 'light';
+    setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+}
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-secondary';
+        btn.style.position = 'fixed';
+        btn.style.bottom = '30px';
+        btn.style.right = '30px';
+        btn.style.zIndex = 9999;
+        btn.innerHTML = '<i class="fas fa-adjust"></i> Tema';
+        btn.onclick = toggleTheme;
+        document.body.appendChild(btn);
+
+        setTheme(localStorage.getItem('theme') || 'dark');
+    });
+</script>
+</body>
+
+</html>
